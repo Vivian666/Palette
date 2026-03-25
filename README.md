@@ -1,16 +1,232 @@
-# React + Vite
+# 融彩调色板 - FuseIris Palette
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个基于 React + TypeScript 的现代化调色板管理应用，提供智能颜色混合、调色板生成和颜色管理功能。
 
-Currently, two official plugins are available:
+## 项目概述
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+融彩调色板是一个功能丰富的颜色管理工具，专为设计师和开发者打造。它支持调色板创建、拖放混合、颜色搜索和主题切换，帮助您发现和保存完美的配色方案。
 
-## React Compiler
+### 主要功能
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **调色板管理**：创建、保存和管理自定义调色板
+- **拖放混合**：拖拽调色板进行基因混合，发现新的颜色组合
+- **智能搜索**：支持按调色板名称、颜色代码或标签搜索
+- **分类筛选**：全部、热门、霓虹、柔和、深色模式、自然等多种分类
+- **一键复制**：快速复制颜色 HEX 值
+- **点赞收藏**：为喜欢的调色板点赞
+- **深色/浅色模式**：支持主题切换
+- **响应式设计**：完美适配桌面端和移动端
+- **本地存储**：数据持久化保存
 
-## Expanding the ESLint configuration
+## 技术栈
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 核心框架
+- **React 19.2.4**：最新版本的 React，提供卓越的性能和开发体验
+- **TypeScript 6.0.2**：类型安全的 JavaScript 超集，提升代码质量和开发效率
+
+### 构建工具
+- **Vite 8.0.1**：下一代前端构建工具，提供极速的开发服务器启动和热更新
+
+### UI 库
+- **Lucide React 0.577.0**：精美的开源图标库
+
+### 样式方案
+- **Tailwind CSS 3.4**：实用优先的 CSS 框架，支持深色模式
+- **原生 CSS**：自定义动画和特殊样式
+
+### 开发工具
+- **ESLint 9.39.4**：代码质量检查工具
+- **@vitejs/plugin-react 6.0.1**：Vite 的 React 插件
+
+## 项目结构
+
+```
+Palette/
+├── src/
+│   ├── components/
+│   │   ├── App.tsx          # 主要应用组件
+│   │   └── components.css   # 组件样式
+│   ├── App.css              # 应用样式
+│   ├── index.css            # 全局样式和 Tailwind 配置
+│   └── main.tsx             # React 应用入口
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+├── tailwind.config.js       # Tailwind CSS 配置
+├── postcss.config.js        # PostCSS 配置
+└── README.md
+```
+
+## 安装步骤
+
+### 环境要求
+- Node.js 18+ 
+- npm 或 yarn
+
+### 1. 克隆项目
+```bash
+git clone <repository-url>
+cd Palette
+```
+
+### 2. 安装依赖
+```bash
+npm install
+```
+
+或使用 yarn：
+```bash
+yarn install
+```
+
+### 3. 验证安装
+确保所有依赖安装成功后，可以检查 `node_modules` 目录是否生成。
+
+## 启动项目
+
+### 开发模式
+启动开发服务器，支持热更新：
+
+```bash
+npm run dev
+```
+
+启动后，在浏览器中访问显示的地址（通常是 `http://localhost:5173`）
+
+### 生产构建
+构建生产版本：
+
+```bash
+npm run build
+```
+
+构建产物将生成在 `dist` 目录。
+
+### 预览生产构建
+在本地预览生产构建结果：
+
+```bash
+npm run preview
+```
+
+### 代码检查
+运行 ESLint 检查代码质量：
+
+```bash
+npm run lint
+```
+
+## 可用脚本
+
+| 命令 | 说明 |
+|------|------|
+| `npm run dev` | 启动开发服务器 |
+| `npm run build` | 构建生产版本 |
+| `npm run preview` | 预览生产构建 |
+| `npm run lint` | 运行代码检查 |
+
+## 功能详解
+
+### 1. 创建调色板
+- 点击"创建"按钮
+- 输入调色板名称
+- 选择 4 种颜色
+- 添加标签（用逗号分隔）
+- 保存调色板
+
+### 2. 拖放混合
+- 拖拽一个调色板到另一个调色板上
+- 系统会自动混合两个调色板的颜色基因
+- 生成全新的配色方案
+
+### 3. 搜索和筛选
+- 在搜索框输入关键词
+- 支持搜索调色板名称、颜色代码、标签
+- 点击分类按钮快速筛选
+
+### 4. 颜色管理
+- 点击颜色块复制 HEX 值
+- 点击"查看"按钮查看颜色详情
+- 点击"爱心"为调色板点赞
+
+### 5. 主题切换
+- 点击右上角太阳/月亮图标
+- 在深色和浅色模式间切换
+- 主题状态自动保存
+
+## 技术实现亮点
+
+### 1. 颜色算法
+- **HEX ↔ RGB 转换**：实现颜色格式的相互转换
+- **颜色混合算法**：基于权重混合两种颜色
+- **亮度计算**：使用 WCAG 标准计算颜色亮度
+- **饱和度分析**：HSL 色彩空间的饱和度计算
+- **文字颜色对比**：自动计算适合的文字颜色
+
+### 2. React Hooks 应用
+- **useState**：管理调色板、搜索、筛选、主题等状态
+- **useEffect**：处理数据持久化和生命周期
+- **useMemo**：优化筛选和搜索性能
+- **useRef**：管理 DOM 引用
+
+### 3. 性能优化
+- 使用 useMemo 缓存筛选结果
+- 避免不必要的重渲染
+- 高效的剪贴板操作实现
+- 懒加载和代码分割
+
+### 4. 用户体验
+- 实时搜索和筛选
+- 流畅的动画和过渡效果
+- 响应式设计（桌面端/移动端）
+- 移动端下拉选择优化
+- 自定义滚动条样式
+- 拖放交互反馈
+
+### 5. 深色模式
+- Tailwind CSS 深色模式支持
+- CSS 变量和自定义属性
+- 平滑的主题切换动画
+- 所有组件的深色样式适配
+
+## 浏览器支持
+
+- Chrome (推荐)
+- Firefox
+- Safari
+- Edge
+
+建议使用最新版本的现代浏览器以获得最佳体验。
+
+## 截图功能
+
+### 主界面
+- 搜索框和筛选器
+- 调色板卡片网格
+- 创建和混合功能
+
+### 调色板卡片
+- 4 色预览
+- 调色板名称和标签
+- 查看、复制、点赞功能
+
+### 颜色信息弹窗
+- 详细颜色信息（HEX、RGB、亮度）
+- 颜色排序展示
+- CSS 变量导出
+
+### 深色模式
+- 完整的深色主题支持
+- 所有组件的深色样式
+
+## 许可证
+
+MIT License
+
+## 贡献
+
+欢迎提交 Issue 和 Pull Request！
+
+---
+
+**开始使用**：运行 `npm run dev` 立即体验！

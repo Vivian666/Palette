@@ -4,7 +4,7 @@ import './components.css';
 
 // --- Utility Functions ---
 
-const hexToRgb = (hex) => {
+const hexToRgb = (hex: string): { r: number; g: number; b: number } | null => {
   let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return result ? {
     r: parseInt(result[1], 16),
@@ -13,16 +13,16 @@ const hexToRgb = (hex) => {
   } : null;
 };
 
-const componentToHex = (c) => {
+const componentToHex = (c: number): string => {
   let hex = Math.round(c).toString(16);
   return hex.length === 1 ? "0" + hex : hex;
 };
 
-const rgbToHex = (r, g, b) => {
+const rgbToHex = (r: number, g: number, b: number): string => {
   return "#" + componentToHex(r) + componentToHex(g) + componentToHex(b);
 };
 
-const mixColors = (color1, color2, weight = 0.5) => {
+const mixColors = (color1: string, color2: string, weight: number = 0.5): string => {
   const rgb1 = hexToRgb(color1);
   const rgb2 = hexToRgb(color2);
   
@@ -35,7 +35,7 @@ const mixColors = (color1, color2, weight = 0.5) => {
   return rgbToHex(r, g, b);
 };
 
-const getLuminance = (hex) => {
+const getLuminance = (hex: string): number => {
   const rgb = hexToRgb(hex);
   if (!rgb) return 0;
   const a = [rgb.r, rgb.g, rgb.b].map((v) => {
@@ -45,11 +45,11 @@ const getLuminance = (hex) => {
   return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
 };
 
-const getTextColor = (hex) => {
+const getTextColor = (hex: string): string => {
   return getLuminance(hex) > 0.5 ? '#000000' : '#FFFFFF';
 };
 
-const getSaturation = (hex) => {
+const getSaturation = (hex: string): number => {
     const rgb = hexToRgb(hex);
     if (!rgb) return 0;
     const r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
@@ -64,7 +64,7 @@ const getSaturation = (hex) => {
     return s;
 };
 
-const getRandomColor = () => {
+const getRandomColor = (): string => {
   const letters = '0123456789ABCDEF';
   let color = '#';
   for (let i = 0; i < 6; i++) {
@@ -74,7 +74,7 @@ const getRandomColor = () => {
 };
 
 // Robust copy function for iframes
-const copyToClipboard = (text) => {
+const copyToClipboard = (text: string): void => {
     const textArea = document.createElement("textarea");
     textArea.value = text;
     
@@ -212,7 +212,7 @@ const INITIAL_PALETTES = [
 
 // --- Components ---
 
-const Toast = ({ message, onClose }) => {
+const Toast = ({ message, onClose }: { message: string; onClose: () => void }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 3000);
     return () => clearTimeout(timer);
@@ -227,14 +227,14 @@ const Toast = ({ message, onClose }) => {
 };
 
 // New Animation Component for Breeding
-const BreedingOverlay = ({ data }) => {
+const BreedingOverlay = ({ data }: { data: { parent1: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; parent2: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; child: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; stage: 'mixing' | 'revealing' } }) => {
     const { parent1, parent2, child, stage } = data;
 
     return (
-        <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-2xl flex items-center justify-center overflow-hidden">
+        <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-2xl flex items-center justify-center overflow-hidden h-screen">
             {stage === 'mixing' && (
                 <div className="relative flex flex-col items-center justify-center w-full h-full">
-                    <div className="absolute top-1/4 text-white/60 font-mono text-lg tracking-widest animate-pulse mb-8">FUSING GENETICS...</div>
+                    <div className="absolute top-1/4 text-white/60 font-mono text-lg tracking-widest animate-pulse mb-8">融合基因中...</div>
                     
                     <div className="relative flex items-center justify-center h-64 w-64">
                         {/* Spinning Container */}
@@ -263,7 +263,7 @@ const BreedingOverlay = ({ data }) => {
                     </div>
 
                     <h2 className="text-4xl md:text-6xl font-black text-white mb-12 tracking-tighter animate-slide-down drop-shadow-2xl text-center px-4">
-                        NEW SPECIES <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">DISCOVERED</span>
+                        新物种 <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">已发现</span>
                     </h2>
                     
                     <div className="transform scale-125 animate-card-pop p-2 rounded-3xl bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-xl border border-white/20 shadow-2xl">
@@ -276,7 +276,7 @@ const BreedingOverlay = ({ data }) => {
                             </div>
                             {/* Info */}
                             <div className="h-1/3 p-6 bg-white dark:bg-gray-800 flex flex-col justify-center items-center text-center">
-                                <div className="text-xs font-bold text-indigo-500 tracking-wider uppercase mb-2">Hybrid Palette</div>
+                                <div className="text-xs font-bold text-indigo-500 tracking-wider uppercase mb-2">杂交调色板</div>
                                 <div className="text-2xl font-bold text-gray-900 dark:text-white">{child.name}</div>
                             </div>
                         </div>
@@ -287,17 +287,17 @@ const BreedingOverlay = ({ data }) => {
     );
 };
 
-const CreateModal = ({ onClose, onCreate }) => {
-    const [colors, setColors] = useState(['#000000', '#444444', '#888888', '#CCCCCC']);
-    const [name, setName] = useState('');
+const CreateModal = ({ onClose, onCreate }: { onClose: () => void; onCreate: (palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => void }) => {
+    const [colors, setColors] = useState<string[]>(['#000000', '#444444', '#888888', '#CCCCCC']);
+    const [name, setName] = useState<string>('');
 
-    const handleColorChange = (index, value) => {
+    const handleColorChange = (index: number, value: string) => {
         const newColors = [...colors];
         newColors[index] = value;
         setColors(newColors);
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if(!name) return;
         onCreate({
@@ -310,14 +310,14 @@ const CreateModal = ({ onClose, onCreate }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in-scale">
-            <div className="bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-8 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700 transform transition-all">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in-scale h-screen">
+            <div className="bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-8 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700 transform transition-all max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center mb-8">
                     <h2 className="text-2xl font-bold dark:text-white flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
                             <Palette className="text-white" size={20} />
                         </div>
-                        Create Palette
+                        创建调色板
                     </h2>
                     <button onClick={onClose} className="p-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all hover:rotate-90 duration-300">
                         <X className="text-gray-500" size={20} />
@@ -325,18 +325,18 @@ const CreateModal = ({ onClose, onCreate }) => {
                 </div>
                 <form onSubmit={handleSubmit}>
                     <div className="mb-8">
-                        <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wider">Palette Name</label>
+                        <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wider">调色板名称</label>
                         <input 
                             type="text" 
                             required
-                            placeholder="e.g., Sunset Vibes"
+                            placeholder="例如：日落氛围"
                             className="w-full px-5 py-4 rounded-2xl border-2 border-gray-200 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-lg font-medium bg-white"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                         />
                     </div>
                     <div className="mb-8">
-                        <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-4 uppercase tracking-wider">Colors</label>
+                        <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-4 uppercase tracking-wider">颜色</label>
                         <div className="grid grid-cols-4 gap-4">
                             {colors.map((color, i) => (
                                 <div key={i} className="flex flex-col gap-3 group">
@@ -361,7 +361,7 @@ const CreateModal = ({ onClose, onCreate }) => {
                         </div>
                     </div>
                     <button type="submit" className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5">
-                        <Plus size={20} /> Create Palette
+                        <Plus size={20} /> 创建调色板
                     </button>
                 </form>
             </div>
@@ -369,19 +369,14 @@ const CreateModal = ({ onClose, onCreate }) => {
     );
 };
 
-const ContextVisualizer = ({ palette, onClose, onExport }) => {
+const ContextVisualizer = ({ palette, onClose, onExport }: { palette: { colors: string[]; name: string }; onClose: () => void; onExport: () => void }) => {
   if (!palette) return null;
 
   const sortedByLuminance = [...palette.colors].sort((a, b) => getLuminance(a) - getLuminance(b));
   const avgLuminance = palette.colors.reduce((acc, c) => acc + getLuminance(c), 0) / 4;
   const isDarkTheme = avgLuminance < 0.5;
-
-  const bgPrimary = isDarkTheme ? sortedByLuminance[0] : sortedByLuminance[3];
-  const bgSecondary = isDarkTheme ? sortedByLuminance[1] : sortedByLuminance[2]; 
-  const accent = isDarkTheme ? sortedByLuminance[3] : sortedByLuminance[0];
-  const highlight = isDarkTheme ? sortedByLuminance[2] : sortedByLuminance[1];
   
-  const textPrimary = getTextColor(bgPrimary);
+  const textPrimary = getTextColor(sortedByLuminance[0]);
 
   const exportCSS = () => {
     const css = `:root {
@@ -395,11 +390,11 @@ const ContextVisualizer = ({ palette, onClose, onExport }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 md:p-6 animate-fade-in overflow-hidden">
-      <div className="w-full max-w-7xl h-[95vh] bg-gray-50 dark:bg-gray-900 rounded-3xl shadow-2xl relative flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 animate-slide-up-modal">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 md:p-6 animate-fade-in overflow-hidden h-screen">
+      <div className="w-full max-w-4xl bg-gray-50 dark:bg-gray-900 rounded-3xl shadow-2xl relative flex flex-col max-h-[90vh] border border-gray-200 dark:border-gray-700 animate-slide-up-modal">
         
         {/* Header */}
-        <div className="h-16 flex items-center justify-between px-6 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 shrink-0">
+        <div className="h-16 flex items-center justify-between px-6 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 shrink-0 rounded-t-3xl">
            <div className="flex items-center gap-4">
              <div className="flex -space-x-2 group cursor-default">
                 {palette.colors.map((c, i) => (
@@ -411,132 +406,165 @@ const ContextVisualizer = ({ palette, onClose, onExport }) => {
                 ))}
              </div>
              <div className="h-4 w-[1px] bg-gray-300 dark:bg-gray-600"></div>
-             <div>
-               <h3 className="font-bold text-gray-900 dark:text-white leading-tight">Live Preview</h3>
-             </div>
+                <div>
+                  <h3 className="font-bold text-gray-900 dark:text-white leading-tight">颜色信息</h3>
+                </div>
            </div>
            
            <div className="flex items-center gap-3">
              <button onClick={exportCSS} className="hidden md:flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors dark:text-gray-200 active:scale-95 group">
                <Download size={16} className="group-hover:-translate-y-0.5 transition-transform" /> 
-               Copy CSS
+               复制 CSS
              </button>
              <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors active:scale-90">
-               <X size={24} className="text-gray-500" />
-             </button>
+                   <X size={24} className="text-gray-500" />
+               </button>
            </div>
         </div>
 
-        {/* Website Content */}
-        <div className="flex-1 overflow-y-auto scrollbar-hide relative transition-colors duration-700" style={{ backgroundColor: bgPrimary, color: textPrimary }}>
+        {/* 颜色信息内容 */}
+        <div className="flex-1 overflow-y-auto p-8 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
             
-            {/* Nav Mock */}
-            <div className="px-8 py-6 flex justify-between items-center max-w-6xl mx-auto w-full sticky top-0 z-10 backdrop-blur-sm bg-opacity-90 transition-all" style={{ backgroundColor: `${bgPrimary}E6` }}>
-                <div className="font-bold text-2xl tracking-tighter flex items-center gap-2 group cursor-pointer">
-                    <div className="w-8 h-8 rounded-lg transform group-hover:rotate-12 transition-transform" style={{ background: `linear-gradient(135deg, ${accent}, ${highlight})`}}></div>
-                    Brand.
-                </div>
-                <div className="hidden md:flex gap-8 text-sm font-medium opacity-80">
-                    {['Products', 'Solutions', 'Resources', 'Pricing'].map(item => (
-                        <span key={item} className="cursor-pointer hover:opacity-100 relative group">
-                            {item}
-                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-current transition-all group-hover:w-full"></span>
-                        </span>
+            {/* 调色板名称 */}
+            <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{palette.name}</h2>
+                <p className="text-gray-500 dark:text-gray-400">包含 {palette.colors.length} 种颜色</p>
+            </div>
+
+            {/* 颜色卡片网格 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                {palette.colors.map((color, index) => {
+                    const rgb = hexToRgb(color);
+                    const luminance = getLuminance(color);
+                    const textColor = getTextColor(color);
+                    
+                    return (
+                        <div 
+                            key={index}
+                            className="rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                            style={{ backgroundColor: color }}
+                        >
+                            {/* 颜色预览区域 */}
+                            <div className="h-32 flex items-center justify-center">
+                                <div 
+                                    className="w-20 h-20 rounded-xl shadow-lg flex items-center justify-center text-2xl font-bold"
+                                    style={{ 
+                                        backgroundColor: `${textColor}20`,
+                                        color: textColor 
+                                    }}
+                                >
+                                    {index + 1}
+                                </div>
+                            </div>
+                            
+                            {/* 颜色信息区域 */}
+                            <div className="p-5 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
+                                <div className="space-y-3">
+                                    {/* HEX 值 */}
+                                    <div>
+                                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">HEX</div>
+                                        <div className="font-mono text-lg font-bold text-gray-900 dark:text-white">{color.toUpperCase()}</div>
+                                    </div>
+                                    
+                                    {/* RGB 值 */}
+                                    {rgb && (
+                                        <div>
+                                            <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">RGB</div>
+                                            <div className="font-mono text-sm text-gray-700 dark:text-gray-300">
+                                                rgb({rgb.r}, {rgb.g}, {rgb.b})
+                                            </div>
+                                        </div>
+                                    )}
+                                    
+                                    {/* 亮度值 */}
+                                    <div>
+                                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">亮度</div>
+                                        <div className="flex items-center gap-2">
+                                            <div className="flex-1 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                                                <div 
+                                                    className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+                                                    style={{ width: `${luminance * 100}%` }}
+                                                ></div>
+                                            </div>
+                                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                                {Math.round(luminance * 100)}%
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {/* 复制按钮 */}
+                                    <button
+                                        onClick={() => {
+                                            copyToClipboard(color);
+                                            onExport();
+                                        }}
+                                        className="w-full py-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium text-sm transition-all flex items-center justify-center gap-2"
+                                    >
+                                        <Copy size={14} />
+                                        复制颜色
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* 颜色排序提示 */}
+            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-6 mb-6">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                    <Sliders size={18} />
+                    颜色排序（按亮度）
+                </h3>
+                <div className="flex items-center gap-2">
+                    {sortedByLuminance.map((color, index) => (
+                        <div
+                            key={index}
+                            className="flex-1 h-12 rounded-lg shadow-md hover:scale-110 transition-transform cursor-pointer"
+                            style={{ backgroundColor: color }}
+                            title={`${color.toUpperCase()} - 亮度：${Math.round(getLuminance(color) * 100)}%`}
+                        ></div>
                     ))}
                 </div>
-                <button className="px-5 py-2.5 rounded-full font-bold text-sm transition-transform hover:scale-105 active:scale-95 shadow-lg" style={{ backgroundColor: accent, color: getTextColor(accent) }}>
-                    Get Started
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-3">
+                    从左到右：最暗 → 最亮
+                </p>
+            </div>
+
+            {/* CSS 变量导出 */}
+            <div className="bg-gray-900 dark:bg-black rounded-b-2xl p-6 overflow-x-auto mb-[-2rem]">
+                <h3 className="font-bold text-white mb-3 flex items-center gap-2">
+                    <Download size={18} />
+                    CSS 变量
+                </h3>
+                <pre className="text-sm text-gray-300 font-mono">
+{`:root {
+  --color-1: ${palette.colors[0]};
+  --color-2: ${palette.colors[1]};
+  --color-3: ${palette.colors[2]};
+  --color-4: ${palette.colors[3]};
+}`}
+                </pre>
+                <button
+                    onClick={exportCSS}
+                    className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-all flex items-center gap-2"
+                >
+                    <Copy size={14} />
+                    复制全部
                 </button>
             </div>
-
-            {/* Hero Section */}
-            <div className="max-w-6xl mx-auto px-8 py-20 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                <div className="space-y-8 animate-slide-in-right">
-                    <div className="inline-block px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase border border-current opacity-60 hover:opacity-100 transition-opacity cursor-default">
-                        v2.0 Release
-                    </div>
-                    <h1 className="text-6xl md:text-7xl font-extrabold leading-tight tracking-tight">
-                        Shape the <br/>
-                        <span className="text-transparent bg-clip-text animate-gradient-text" style={{ backgroundImage: `linear-gradient(to right, ${accent}, ${highlight}, ${accent})`, backgroundSize: '200% auto' }}>
-                            Future.
-                        </span>
-                    </h1>
-                    <p className="text-xl opacity-70 leading-relaxed max-w-md">
-                        Experience a digital ecosystem defined by color. Your palette dictates the mood, we handle the code.
-                    </p>
-                    <div className="flex flex-wrap gap-4 pt-4">
-                        <button className="px-8 py-4 rounded-xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-1 active:translate-y-0 active:scale-95" style={{ backgroundColor: highlight, color: getTextColor(highlight) }}>
-                            Start Building
-                        </button>
-                        <button className="px-8 py-4 rounded-xl font-bold text-lg border-2 border-current opacity-80 hover:opacity-100 transition-all flex items-center gap-2 hover:gap-3">
-                            Documentation <ArrowRight size={18} />
-                        </button>
-                    </div>
-                </div>
-
-                {/* Abstract visualizer graphic */}
-                <div className="relative h-[500px] w-full hidden lg:block animate-float">
-                    <div className="absolute top-0 right-0 w-4/5 h-4/5 rounded-[3rem] opacity-30 blur-3xl animate-pulse-slow" style={{ backgroundColor: accent }}></div>
-                    <div className="absolute bottom-0 left-10 w-3/5 h-3/5 rounded-full opacity-30 blur-3xl animate-pulse-slow" style={{ backgroundColor: highlight, animationDelay: '1s' }}></div>
-                    
-                    {/* Floating Cards */}
-                    <div className="absolute top-10 right-10 w-72 p-6 rounded-2xl backdrop-blur-xl border border-white/10 shadow-2xl transform rotate-3 hover:rotate-0 transition-all duration-500 cursor-pointer hover:scale-105" style={{ backgroundColor: `${bgSecondary}80` }}>
-                        <div className="flex items-center gap-4 mb-4">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md" style={{ backgroundColor: accent, color: getTextColor(accent) }}>A</div>
-                            <div>
-                                <div className="font-bold text-sm">Design System</div>
-                                <div className="text-xs opacity-60">System Status: Stable</div>
-                            </div>
-                        </div>
-                        <div className="h-24 rounded-lg w-full mb-4 opacity-50" style={{ backgroundColor: bgPrimary }}></div>
-                        <div className="h-3 w-2/3 rounded-full opacity-30 mb-2" style={{ backgroundColor: textPrimary }}></div>
-                        <div className="h-3 w-1/2 rounded-full opacity-30" style={{ backgroundColor: textPrimary }}></div>
-                    </div>
-
-                    <div className="absolute bottom-20 left-0 w-64 p-5 rounded-2xl backdrop-blur-md border border-white/10 shadow-xl transform -rotate-6 hover:rotate-0 transition-all duration-500 z-10 cursor-pointer hover:scale-105" style={{ backgroundColor: `${highlight}20` }}>
-                        <div className="flex justify-between items-end">
-                            <div>
-                                <div className="text-3xl font-bold">+24%</div>
-                                <div className="text-xs opacity-70">Growth Metric</div>
-                            </div>
-                            <Sparkles size={24} style={{ color: accent }} className="animate-spin-slow" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Features Strip */}
-            <div className="py-20" style={{ backgroundColor: bgSecondary }}>
-                <div className="max-w-6xl mx-auto px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {[1, 2, 3].map((i) => (
-                        <div key={i} className="p-8 rounded-3xl hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 border border-white/5 shadow-lg group" style={{ backgroundColor: bgPrimary }}>
-                            <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 text-xl transform group-hover:scale-110 transition-transform" style={{ backgroundColor: i===1 ? highlight : accent, color: getTextColor(i===1 ? highlight : accent) }}>
-                                {i === 1 ? <Layout /> : i === 2 ? <Zap /> : <Sliders />}
-                            </div>
-                            <h3 className="text-xl font-bold mb-3">Modular Components</h3>
-                            <p className="opacity-60 leading-relaxed">
-                                Adapts to any color scheme automatically using our genetic breeding engine logic.
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-             {/* Footer Mock */}
-             <div className="py-12 text-center opacity-40 text-sm">
-                <p>© 2024 FuseIris Design Systems. All colors reserved.</p>
-             </div>
         </div>
       </div>
     </div>
   );
 };
 
-const PaletteCard = ({ palette, onDragStart, onDrop, isDraggingOver, copyColor, onLike, onView, index }) => {
-  const [copiedIdx, setCopiedIdx] = useState(null);
-  const [isLiked, setIsLiked] = useState(false);
+const PaletteCard = ({ palette, onDragStart, onDrop, isDraggingOver, copyColor, onLike, onView, index }: { palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; onDragStart: (e: React.DragEvent, palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => void; onDrop: (e: React.DragEvent, palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => void; isDraggingOver: boolean; copyColor: (hex: string) => void; onLike: (id: string, isLiking: boolean) => void; onView: (palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => void; index: number }) => {
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
+  const [hasLiked, setHasLiked] = useState<boolean>(false);
 
-  const handleCopy = (e, color, idx) => {
+  const handleCopy = (e: React.MouseEvent, color: string, idx: number) => {
       e.stopPropagation();
       copyColor(color);
       copyToClipboard(color); // Use the robust copy function
@@ -544,16 +572,17 @@ const PaletteCard = ({ palette, onDragStart, onDrop, isDraggingOver, copyColor, 
       setTimeout(() => setCopiedIdx(null), 1500);
   };
 
-  const handleLikeLocal = (e) => {
+  const handleLikeLocal = (e: React.MouseEvent) => {
       e.stopPropagation();
-      setIsLiked(true);
-      onLike(palette.id);
-      setTimeout(() => setIsLiked(false), 300); // Reset bounce trigger
+      const newHasLiked = !hasLiked; // Toggle like status
+      setIsLiked(newHasLiked);
+      setHasLiked(newHasLiked);
+      onLike(palette.id, newHasLiked); // Pass the new like status
   };
 
   return (
     <div 
-      className={`group relative bg-white dark:bg-gray-800 rounded-2xl transition-all duration-500 ease-out-back ${isDraggingOver ? 'ring-4 ring-indigo-500/20 scale-105 z-10' : 'hover:-translate-y-1'} shadow-sm hover:shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden h-full flex flex-col animate-slide-up-fade`}
+      className={`group relative bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-3xl transition-all duration-500 ease-out-back ${isDraggingOver ? 'ring-4 ring-indigo-500/30 scale-105 z-10 shadow-2xl shadow-indigo-500/20' : 'hover:-translate-y-2 hover:shadow-2xl'} shadow-lg hover:shadow-indigo-500/20 border border-gray-200/50 dark:border-gray-700/50 overflow-hidden flex flex-col animate-slide-up-fade backdrop-blur-sm`}
       style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}
       draggable="true"
       onDragStart={(e) => onDragStart(e, palette)}
@@ -561,36 +590,41 @@ const PaletteCard = ({ palette, onDragStart, onDrop, isDraggingOver, copyColor, 
       onDrop={(e) => onDrop(e, palette)}
     >
       {/* Visual Header */}
-      <div className="h-44 w-full flex relative cursor-pointer" onClick={() => onView(palette)}>
+      <div className="h-36 w-full flex relative cursor-pointer overflow-hidden">
          
          {/* Drop Zone Overlay */}
          {isDraggingOver && (
-            <div className="absolute inset-0 z-20 bg-indigo-600/90 backdrop-blur-sm flex flex-col items-center justify-center text-white animate-pulse">
-              <RefreshCw size={32} className="mb-2 animate-spin" />
-              <span className="font-bold tracking-wider">BREED PALETTES</span>
+            <div className="absolute inset-0 z-30 bg-gradient-to-br from-indigo-600/95 to-purple-600/95 backdrop-blur-md flex flex-col items-center justify-center text-white animate-pulse">
+              <RefreshCw size={40} className="mb-3 animate-spin" />
+              <span className="font-bold tracking-wider text-sm">释放以混合</span>
             </div>
          )}
         
         {palette.colors.map((color, idx) => (
           <div 
             key={idx} 
-            className="flex-1 h-full relative group/color transition-all duration-500 ease-out hover:flex-[2.5]"
+            className="flex-1 h-full relative group/color transition-all duration-500 ease-out hover:flex-[2.5] first:rounded-tl-2xl last:rounded-tr-2xl overflow-hidden"
             style={{ backgroundColor: color }}
             onClick={(e) => handleCopy(e, color, idx)}
           >
+             {/* Shine Effect */}
+             <div className="absolute inset-0 bg-gradient-to-b from-white/0 to-white/10 opacity-0 group-hover/color:opacity-100 transition-opacity duration-500"></div>
+             
              {/* Interaction Overlay */}
-             <div className={`absolute inset-0 flex flex-col items-center justify-end pb-4 transition-all duration-300 ${copiedIdx === idx ? 'opacity-100 bg-black/20' : 'opacity-0 group-hover/color:opacity-100'}`}>
+             <div className={`absolute inset-0 flex flex-col items-center justify-end pb-5 transition-all duration-300 ${copiedIdx === idx ? 'opacity-100 bg-black/30 backdrop-blur-sm' : 'opacity-0 group-hover/color:opacity-100'}`}>
                 {copiedIdx === idx ? (
                     <div className="flex flex-col items-center animate-pop-in">
-                        <Check size={24} className="text-white drop-shadow-md mb-1" />
-                        <span className="text-[10px] font-bold text-white uppercase tracking-widest bg-black/30 px-2 py-0.5 rounded">COPIED</span>
+                        <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center mb-2 shadow-lg shadow-green-500/30">
+                            <Check size={20} className="text-white" />
+                        </div>
+                        <span className="text-[10px] font-bold text-white uppercase tracking-widest bg-black/40 px-3 py-1 rounded-full">已复制</span>
                     </div>
                 ) : (
                     <>
-                        <span className="text-[10px] uppercase font-bold tracking-widest bg-black/20 backdrop-blur-sm text-white px-2 py-1 rounded-lg transform translate-y-2 group-hover/color:translate-y-0 transition-transform shadow-sm">
+                        <span className="text-xs font-bold tracking-wider bg-black/30 backdrop-blur-md text-white px-3 py-1.5 rounded-lg transform translate-y-2 group-hover/color:translate-y-0 transition-transform shadow-lg">
                             {color}
                         </span>
-                        <span className="mt-1 text-[8px] text-white/90 font-medium opacity-0 group-hover/color:opacity-100 transition-opacity delay-100">Click to Copy</span>
+                        <span className="mt-2 text-[9px] text-white/95 font-semibold opacity-0 group-hover/color:opacity-100 transition-opacity delay-100">点击复制</span>
                     </>
                 )}
              </div>
@@ -598,31 +632,31 @@ const PaletteCard = ({ palette, onDragStart, onDrop, isDraggingOver, copyColor, 
         ))}
 
         {/* Action Buttons Floating */}
-        <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+        <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-20">
              <button 
                 onClick={(e) => {
                     e.stopPropagation();
                     onView(palette);
                 }}
-                className="p-2 bg-white/90 dark:bg-black/60 backdrop-blur-md rounded-full text-gray-700 dark:text-white shadow-lg hover:scale-110 active:scale-95 transition-all"
-                title="Visualize"
+                className="p-2.5 bg-white/95 dark:bg-black/70 backdrop-blur-md rounded-2xl text-gray-700 dark:text-white shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:text-indigo-600 dark:hover:text-indigo-400 border border-white/20 dark:border-white/10"
+                title="可视化"
             >
-                <Eye size={16} />
+                <Eye size={18} />
             </button>
         </div>
       </div>
 
       {/* Card Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
-        <div className="flex items-start justify-between mb-3">
-            <div>
-                <h3 className="font-bold text-gray-800 dark:text-gray-100 text-base leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
+            <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300 truncate text-left">
                     {palette.name}
                 </h3>
-                {palette.tags && (
-                    <div className="flex gap-1 mt-2 flex-wrap">
-                        {palette.tags.slice(0, 2).map(tag => (
-                            <span key={tag} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 uppercase tracking-wide border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-all cursor-default">
+                {palette.tags && palette.tags.length > 0 && (
+                    <div className="flex gap-1 mt-1.5 flex-wrap">
+                        {palette.tags.slice(0, 3).map(tag => (
+                            <span key={tag} className="text-[8px] px-1.5 py-0.5 rounded-md bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-700 dark:to-gray-800 text-gray-600 dark:text-gray-300 uppercase tracking-wide border border-gray-200/50 dark:border-gray-600/50 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-default font-medium">
                                 {tag}
                             </span>
                         ))}
@@ -632,22 +666,27 @@ const PaletteCard = ({ palette, onDragStart, onDrop, isDraggingOver, copyColor, 
             
             <button 
                 onClick={handleLikeLocal}
-                className={`flex flex-col items-center justify-center min-w-[36px] h-[36px] rounded-xl transition-all active:scale-90 ${palette.likes % 2 !== 0 ? 'bg-pink-50 dark:bg-pink-900/20 text-pink-500' : 'bg-gray-50 dark:bg-gray-700 text-gray-400 hover:text-pink-400 hover:bg-pink-50 dark:hover:bg-pink-900/10'}`}
+                className={`flex items-center justify-center min-w-[42px] h-[42px] rounded-2xl transition-all active:scale-90 hover:shadow-lg hover:-translate-y-0.5 flex-shrink-0 ${hasLiked ? 'bg-gradient-to-br from-pink-50 to-pink-100 dark:from-pink-900/30 dark:to-pink-900/20 text-pink-500 shadow-pink-200/50 dark:shadow-pink-900/30 border border-pink-200 dark:border-pink-800' : 'bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 text-gray-400 hover:text-pink-400 hover:from-pink-50 hover:to-pink-100 dark:hover:from-pink-900/20 dark:hover:to-pink-900/10 border border-gray-200/50 dark:border-gray-600/50'}`}
             >
-                <Heart size={16} className={`transition-transform duration-300 ${palette.likes % 2 !== 0 ? 'fill-current scale-110' : ''} ${isLiked ? 'animate-heart-bounce' : ''}`} />
+                <Heart size={20} className={`transition-transform duration-300 ${hasLiked ? 'fill-current scale-110' : ''} ${isLiked ? 'animate-heart-bounce' : ''}`} />
             </button>
         </div>
         
         {/* Footer Info */}
-        <div className="pt-3 mt-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
-             <div className="flex -space-x-1.5 hover:space-x-0.5 transition-all duration-300">
+        <div className="pt-3 mt-2 border-t border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+             <div className="flex -space-x-1.5 hover:space-x-0.5 transition-all duration-300 group-hover:-space-x-1">
                 {palette.colors.map((c, i) => (
-                    <div key={i} className="w-5 h-5 rounded-full border-2 border-white dark:border-gray-800 shadow-sm transform transition-transform hover:scale-110 hover:z-10" style={{ backgroundColor: c }}></div>
+                    <div 
+                         key={i} 
+                         className="w-5 h-5 rounded-full border-2 border-white dark:border-gray-800 shadow-sm transform transition-transform hover:scale-125 hover:z-10 hover:-translate-y-1 cursor-pointer ring-2 ring-transparent hover:ring-indigo-200 dark:hover:ring-indigo-800" 
+                         style={{ backgroundColor: c }}
+                         title={c}
+                     ></div>
                 ))}
              </div>
-             <span className="text-xs font-mono text-gray-400 flex items-center gap-1">
-                 <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse"></span>
-                 {palette.likes} likes
+             <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1.5 bg-gray-50 dark:bg-gray-800 px-2 py-1 rounded-lg">
+                 <Heart size={12} className="text-pink-400 fill-pink-400" />
+                 {palette.likes} 次喜欢
              </span>
         </div>
       </div>
@@ -661,19 +700,28 @@ export default function App() {
     return saved ? JSON.parse(saved) : INITIAL_PALETTES;
   });
   
-  const [activeFilter, setActiveFilter] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [draggedPalette, setDraggedPalette] = useState(null);
-  const [dropTargetId, setDropTargetId] = useState(null);
-  const [toastMsg, setToastMsg] = useState(null);
-  const [viewingPalette, setViewingPalette] = useState(null);
-  const [isCreating, setIsCreating] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-  const [showIntro, setShowIntro] = useState(true);
-  const [logoColor, setLogoColor] = useState(null);
-  const [breedingData, setBreedingData] = useState(null);
+  const [activeFilter, setActiveFilter] = useState<string>('全部');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [draggedPalette, setDraggedPalette] = useState<{ id: string; name: string; colors: string[]; likes: number; tags: string[] } | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [viewingPalette, setViewingPalette] = useState<{ id: string; name: string; colors: string[]; likes: number; tags: string[] } | null>(null);
+  const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [logoColor, setLogoColor] = useState<string | null>(null);
+  const [breedingData, setBreedingData] = useState<{ parent1: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; parent2: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; child: { id: string; name: string; colors: string[]; likes: number; tags: string[] }; stage: 'mixing' | 'revealing' } | null>(null);
   
-  const resultsRef = useRef(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const filterMap: Record<string, string> = {
+      '全部': 'All',
+      '热门': 'Trending',
+      '霓虹': 'Neon',
+      '柔和': 'Pastel',
+      '深色模式': 'Dark Mode',
+      '自然': 'Nature'
+  };
 
   // Persistence
   useEffect(() => {
@@ -689,7 +737,7 @@ export default function App() {
   }, [darkMode]);
 
   // Handle scroll on Enter key
-  const handleSearchKeyDown = (e) => {
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && resultsRef.current) {
        const headerOffset = 140; // Header height + cushion
        const elementPosition = resultsRef.current.getBoundingClientRect().top;
@@ -707,53 +755,88 @@ export default function App() {
     let result = palettes;
 
     // 1. Filter by Category/Tab
-    if (activeFilter !== 'All') {
-        result = result.filter(p => {
-            if (activeFilter === 'Trending') return p.likes > 800;
-            if (activeFilter === 'New') return parseInt(p.id) > 1000;
-            if (activeFilter === 'Dark Mode') {
+    const filterKey = filterMap[activeFilter] || activeFilter;
+    if (filterKey !== 'All') {
+        result = result.filter((p: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => {
+            if (filterKey === 'Trending') return p.likes > 800;
+            if (filterKey === 'New') return parseInt(p.id) > 1000;
+            if (filterKey === 'Dark Mode') {
                  const darkCount = p.colors.filter(c => getLuminance(c) < 0.5).length;
                  return darkCount >= 2;
             }
-            if (activeFilter === 'Neon') {
+            if (filterKey === 'Neon') {
                 const saturatedCount = p.colors.filter(c => getSaturation(c) > 0.7).length;
                 return saturatedCount >= 2;
             }
-            if (activeFilter === 'Pastel') {
+            if (filterKey === 'Pastel') {
                  const pastelCount = p.colors.filter(c => getSaturation(c) < 0.6 && getLuminance(c) > 0.6).length;
                  return pastelCount >= 2;
             }
+            if (filterKey === 'Nature') {
+                return p.tags && p.tags.some(tag => ['nature', 'earth', 'green', 'forest', 'plant'].includes(tag.toLowerCase()));
+            }
             // Fallback to tags check
-            return p.tags && p.tags.includes(activeFilter.toLowerCase());
+            return p.tags && p.tags.includes(filterKey.toLowerCase());
         });
     }
 
-    // 2. Filter by Search Query
+    // 2. Filter by Search Query (combined with current filter)
     if (searchQuery) {
         const query = searchQuery.toLowerCase();
-        result = result.filter(p => 
-            p.name.toLowerCase().includes(query) || 
-            (p.tags && p.tags.some(tag => tag.toLowerCase().includes(query))) ||
-            p.colors.some(color => color.toLowerCase().includes(query))
-        );
+        result = result.filter((p: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => {
+            // Search in name, tags, and colors
+            const matchName = p.name.toLowerCase().includes(query);
+            const matchTags = p.tags && p.tags.some(tag => tag.toLowerCase().includes(query));
+            const matchColors = p.colors.some(color => color.toLowerCase().includes(query));
+            
+            // If a filter is active, also check if the item matches the filter
+            if (filterKey !== 'All') {
+                let matchesFilter = false;
+                if (filterKey === 'Trending') matchesFilter = p.likes > 800;
+                else if (filterKey === 'New') matchesFilter = parseInt(p.id) > 1000;
+                else if (filterKey === 'Dark Mode') {
+                    const darkCount = p.colors.filter(c => getLuminance(c) < 0.5).length;
+                    matchesFilter = darkCount >= 2;
+                }
+                else if (filterKey === 'Neon') {
+                    const saturatedCount = p.colors.filter(c => getSaturation(c) > 0.7).length;
+                    matchesFilter = saturatedCount >= 2;
+                }
+                else if (filterKey === 'Pastel') {
+                    const pastelCount = p.colors.filter(c => getSaturation(c) < 0.6 && getLuminance(c) > 0.6).length;
+                    matchesFilter = pastelCount >= 2;
+                }
+                else if (filterKey === 'Nature') {
+                    matchesFilter = p.tags && p.tags.some(tag => ['nature', 'earth', 'green', 'forest', 'plant'].includes(tag.toLowerCase()));
+                }
+                else {
+                    matchesFilter = p.tags && p.tags.includes(filterKey.toLowerCase());
+                }
+                
+                // Must match both search query AND current filter
+                return matchesFilter && (matchName || matchTags || matchColors);
+            }
+            
+            return matchName || matchTags || matchColors;
+        });
     }
     
     return result;
-  }, [palettes, activeFilter, searchQuery]);
+  }, [palettes, activeFilter, searchQuery, filterMap]);
 
-  const handleDragStart = (e, palette) => {
+  const handleDragStart = (e: React.DragEvent, palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => {
     setDraggedPalette(palette);
     e.dataTransfer.effectAllowed = "copy"; 
   };
 
-  const handleDragEnter = (e, targetPalette) => {
+  const handleDragEnter = (e: React.DragEvent, targetPalette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => {
     e.preventDefault();
     if (draggedPalette && draggedPalette.id !== targetPalette.id) {
         setDropTargetId(targetPalette.id);
     }
   };
 
-  const handleDrop = (e, targetPalette) => {
+  const handleDrop = (e: React.DragEvent, targetPalette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => {
     e.preventDefault();
     setDropTargetId(null);
     if (!draggedPalette || draggedPalette.id === targetPalette.id) return;
@@ -774,7 +857,8 @@ export default function App() {
     
     // Collision Detection: Ensure we don't duplicate an existing palette exactly
     // Reroll up to 10 times if we accidentally generate a clone
-    while (palettes.some(p => p.colors.join('') === childColors.join('')) && attempts < 10) {
+    while (palettes.some((p: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => p.colors.join('') === childColors.join('')) && attempts < 10) {
+
         childColors = generateChildGenome();
         attempts++;
     }
@@ -786,14 +870,15 @@ export default function App() {
     // ---------------------------------------------------------
     const p1Words = draggedPalette.name.split(' ');
     const p2Words = targetPalette.name.split(' ');
-    let baseName = `${p1Words[0]} ${p2Words[p2Words.length - 1] || 'Fusion'}`;
+    let baseName = `${p1Words[0]} ${p2Words[p2Words.length - 1] || '融合'}`;
     
     let finalName = baseName;
     let nameAttempts = 0;
     const modifiers = ['II', 'III', 'Remix', 'Neo', 'Flux', 'Vibe', 'Nova', 'Echo', 'X', 'Prime', 'Max', 'Pro'];
     
     // Check if name exists, if so, cycle through modifiers until unique
-    while (palettes.some(p => p.name === finalName)) {
+    while (palettes.some((p: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => p.name === finalName)) {
+
         const modifier = modifiers[nameAttempts % modifiers.length];
         // If we run out of modifiers, start appending numbers (e.g. Neo 2)
         const extra = Math.floor(nameAttempts / modifiers.length) > 0 ? ` ${Math.floor(nameAttempts / modifiers.length) + 1}` : '';
@@ -820,89 +905,160 @@ export default function App() {
 
     // Sequence
     setTimeout(() => {
-        setBreedingData(prev => ({ ...prev, stage: 'revealing' }));
+        setBreedingData(prev => prev ? ({ ...prev, stage: 'revealing' }) : null);
     }, 2500); // Mixing Phase Duration
 
     setTimeout(() => {
         setPalettes([newPalette, ...palettes]);
         setBreedingData(null);
-        setToastMsg(`🧬 Successfully bred "${newPalette.name}"!`);
+        setToastMsg(`🧬 成功培育出 "${newPalette.name}"！`);
     }, 5500); // Total Duration
   };
 
-  const handleLike = (id) => {
-    setPalettes(palettes.map(p => 
-      p.id === id ? { ...p, likes: p.likes + 1 } : p
+  const handleLike = (id: string, isLiking: boolean) => {
+    setPalettes(palettes.map((p: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => 
+      p.id === id ? { ...p, likes: isLiking ? p.likes + 1 : p.likes - 1 } : p
     ));
   };
 
-  const handleCopy = (hex) => {
+  const handleCopy = (hex: string) => {
     copyToClipboard(hex);
     // Note: Local toast logic inside card handles the immediate feedback
   };
   
-  const handleCreate = (newPalette) => {
+  const handleCreate = (newPalette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }) => {
       setPalettes([newPalette, ...palettes]);
       setIsCreating(false);
-      setToastMsg(`Palette "${newPalette.name}" created!`);
+      setToastMsg(`调色板 "${newPalette.name}" 已创建！`);
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-500 ${darkMode ? 'bg-[#0f1115] text-gray-100' : 'bg-slate-50 text-slate-900'} font-sans selection:bg-indigo-500 selection:text-white overflow-x-hidden`}>
+    <div className={`min-h-screen transition-colors duration-500 ${darkMode ? 'bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900' : 'bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100'} font-sans selection:bg-indigo-500 selection:text-white overflow-x-hidden`}>
       
-      {/* Glass Navbar */}
-      <nav className="sticky top-0 z-40 bg-white/80 dark:bg-[#0f1115]/80 backdrop-blur-lg border-b border-gray-200/50 dark:border-gray-800/50 h-18 transition-all">
-         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            {/* Search Bar - Taking more space since logo is gone */}
-            <div className="flex-1 max-w-lg relative group mr-4">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Search className="h-4 w-4 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
-                </div>
-                <input
-                    type="text"
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-200 dark:border-gray-700 rounded-full leading-5 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 focus:outline-none focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 sm:text-sm transition-all"
-                    placeholder="Search palettes, hex codes, or tags..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={handleSearchKeyDown}
-                />
-             </div>
+      {/* Modern Navbar */}
+      <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#0f1115]/80 backdrop-blur-xl border-b border-gray-200/30 dark:border-gray-800/30 transition-all shadow-lg shadow-gray-200/20 dark:shadow-black/10">
+         <div className="w-full px-4 sm:px-6 lg:px-12 py-3 sm:py-4">
+            {/* Desktop Layout */}
+            <div className="hidden lg:flex items-center gap-3">
+               {/* Desktop: Filter Buttons */}
+               <div className="flex items-center gap-2 flex-shrink-0">
+                  {['全部', '热门', '霓虹', '柔和', '深色模式', '自然'].map((filter) => (
+                     <button
+                        key={filter}
+                        onClick={() => setActiveFilter(filter)}
+                        className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 active:scale-95 ${activeFilter === filter
+                           ? 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-lg shadow-indigo-500/40 scale-105 ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-offset-[#0f1115]' 
+                           : 'bg-white dark:bg-gray-800 border border-gray-200/50 dark:border-gray-700/50 text-gray-600 dark:text-gray-300 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/10'}`}
+                     >
+                        {filter}
+                     </button>
+                  ))}
+               </div>
 
-            <div className="hidden lg:flex items-center gap-1">
-                {['All', 'Trending', 'Neon', 'Pastel'].map(link => (
-                    <button 
-                        key={link} 
-                        onClick={() => setActiveFilter(link)}
-                        className={`px-4 py-2 text-sm font-medium rounded-lg transition-all active:scale-95 ${activeFilter === link ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 shadow-sm' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'}`}
-                    >
-                        {link}
-                    </button>
-                ))}
+               {/* Spacer */}
+               <div className="flex-1"></div>
+
+               {/* Search Bar */}
+               <div className="relative flex-1 max-w-md min-w-[180px]">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                     <Search className="h-4 w-4" />
+                  </div>
+                  <input
+                     type="text"
+                     placeholder="搜索调色板、颜色代码或标签..."
+                     value={searchQuery}
+                     onChange={(e) => setSearchQuery(e.target.value)}
+                     onKeyDown={handleSearchKeyDown}
+                     className="w-full pl-10 pr-4 h-10 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm"
+                  />
+               </div>
+
+               {/* Action Buttons */}
+               <div className="flex items-center gap-2 flex-shrink-0">
+                  <button 
+                     onClick={() => setDarkMode(!darkMode)}
+                     className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-all hover:shadow-md"
+                     title="切换主题"
+                  >
+                     {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+                  </button>
+                  <button 
+                     onClick={() => setIsCreating(true)}
+                     className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md hover:shadow-lg hover:shadow-indigo-500/30 transition-all hover:scale-105 active:scale-95"
+                  >
+                     <Plus size={16} /> 
+                     <span>创建</span>
+                  </button>
+               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-               <button 
-                  onClick={() => setDarkMode(!darkMode)}
-                  className="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-all hover:rotate-12 active:scale-90"
-                >
-                  {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-               </button>
-               <button 
-                onClick={() => setIsCreating(true)}
-                className="hidden sm:flex items-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-5 py-2.5 rounded-full font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all confetti-btn"
-               >
-                  <Plus size={16} /> Create
-               </button>
+            {/* Mobile Layout */}
+            <div className="lg:hidden space-y-3">
+               {/* Row 1: Filter + Theme Toggle */}
+               <div className="flex items-center gap-2">
+                  <div className="flex-1">
+                     <select
+                        value={activeFilter}
+                        onChange={(e) => setActiveFilter(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all appearance-none cursor-pointer"
+                        style={{
+                           backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
+                           backgroundRepeat: 'no-repeat',
+                           backgroundPosition: 'right 0.5rem center',
+                           backgroundSize: '1rem',
+                           paddingRight: '2.25rem'
+                        }}
+                     >
+                        <option value="全部">全部</option>
+                        <option value="热门">热门</option>
+                        <option value="霓虹">霓虹</option>
+                        <option value="柔和">柔和</option>
+                        <option value="深色模式">深色模式</option>
+                        <option value="自然">自然</option>
+                     </select>
+                  </div>
+                  <button 
+                     onClick={() => setDarkMode(!darkMode)}
+                     className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-all hover:shadow-md flex-shrink-0"
+                     title="切换主题"
+                  >
+                     {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+                  </button>
+               </div>
+
+               {/* Row 2: Search + Create Button */}
+               <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <Search className="h-4 w-4" />
+                     </div>
+                     <input
+                        type="text"
+                        placeholder="搜索调色板、颜色代码或标签..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={handleSearchKeyDown}
+                        className="w-full pl-10 pr-4 h-10 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm"
+                     />
+                  </div>
+                  <button 
+                     onClick={() => setIsCreating(true)}
+                     className="flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-md hover:shadow-lg hover:shadow-indigo-500/30 transition-all hover:scale-105 active:scale-95 flex-shrink-0"
+                     title="创建调色板"
+                  >
+                     <Plus size={16} />
+                  </button>
+               </div>
             </div>
          </div>
-      </nav>
+      </div>
 
       {/* Hero Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-         <div className="text-center max-w-3xl mx-auto mb-16 animate-fade-in-up">
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-12">
+         <div className="text-center max-w-3xl mx-auto animate-fade-in-up">
             
             {/* Main Headline with Animated Logo */}
-            <div className="flex flex-col items-center justify-center mb-8 cursor-pointer group" onClick={() => { setActiveFilter('All'); setSearchQuery(''); }}>
+            <div className="flex flex-col items-center justify-center mb-8 cursor-pointer group" onClick={() => { setSearchQuery(''); }}>
                 <div 
                     className="relative transform transition-transform group-hover:scale-105 active:scale-95 duration-200 mb-6"
                     onMouseEnter={() => setLogoColor(getRandomColor())}
@@ -921,33 +1077,33 @@ export default function App() {
                      />
                    </div>
                 </div>
-                <h1 className="text-6xl md:text-8xl font-extrabold tracking-tight text-black dark:text-white group-hover:opacity-90 transition-opacity mb-4">
-                  FuseIris
+                <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-black dark:text-white group-hover:opacity-90 transition-opacity mb-4">
+                  融彩调色板
                 </h1>
-                <p className="text-lg md:text-xl text-gray-500 dark:text-gray-400 max-w-xl mx-auto font-medium leading-relaxed">
-                    Drag and drop palettes to genetically mix colors and discover millions of unique combinations.
+                <p className="text-base md:text-lg text-gray-500 dark:text-gray-400 max-w-xl mx-auto font-medium leading-relaxed">
+                    拖放调色板进行基因混合，发现数百万种独特组合。
                 </p>
             </div>
             
             {/* Functional Filter Pills */}
-            <div className="flex flex-wrap justify-center gap-3">
-               {['All', 'Trending', 'Neon', 'Pastel', 'Dark Mode', 'Nature'].map((filter, i) => (
-                  <button 
-                    key={filter}
-                    onClick={() => setActiveFilter(filter)}
-                    style={{ animationDelay: `${i * 50}ms` }}
-                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all animate-slide-up-fade backwards ${activeFilter === filter
-                       ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-lg scale-105 ring-2 ring-offset-2 ring-gray-900 dark:ring-white ring-offset-slate-50 dark:ring-offset-gray-900' 
-                       : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-500 hover:text-indigo-500 hover:-translate-y-0.5'}`}
-                  >
-                     {filter}
-                  </button>
-               ))}
-            </div>
+            {/* <div className="flex flex-wrap justify-center gap-3 mt-6">
+                {['全部', '热门', '霓虹', '柔和', '深色模式', '自然'].map((filter, i) => (
+                    <button
+                        key={filter}
+                        onClick={() => setActiveFilter(filter)}
+                        style={{ animationDelay: `${i * 50}ms` }}
+                        className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 animate-slide-up-fade backwards ${activeFilter === filter
+                           ? 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-lg shadow-indigo-500/40 scale-105 ring-2 ring-indigo-500 ring-offset-2 ring-offset-slate-50 dark:ring-offset-gray-900' 
+                           : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/20 hover:scale-105 active:scale-95'}`}
+                    >
+                        {filter}
+                    </button>
+                ))}
+            </div> */}
          </div>
 
          {/* Mobile Search - Visible only on small screens */}
-         <div className="md:hidden mb-8 px-1">
+         {/* <div className="md:hidden mb-8 px-1">
             <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Search className="h-4 w-4 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
@@ -955,18 +1111,18 @@ export default function App() {
                 <input
                     type="text"
                     className="block w-full pl-10 pr-3 py-3 border border-gray-200 dark:border-gray-700 rounded-xl leading-5 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 shadow-sm transition-all"
-                    placeholder="Search colors, tags, etc..."
+                    placeholder="搜索颜色、标签等..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={handleSearchKeyDown}
                 />
             </div>
-         </div>
+         </div> */}
 
          {/* Grid */}
-         <div ref={resultsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-20">
+         <div ref={resultsRef} className="w-full px-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 pb-20">
             {filteredPalettes.length > 0 ? (
-                filteredPalettes.map((palette, index) => (
+                filteredPalettes.map((palette: { id: string; name: string; colors: string[]; likes: number; tags: string[] }, index: number) => (
                     <div 
                         key={palette.id}
                         onDragEnter={(e) => handleDragEnter(e, palette)}
@@ -986,17 +1142,17 @@ export default function App() {
                     </div>
                 ))
             ) : (
-                <div className="col-span-full py-20 text-center opacity-60">
-                    <div className="inline-block p-4 rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
-                        <Search size={32} className="text-gray-400" />
+                <div className="col-span-full py-20 text-center">
+                    <div className="inline-block p-6 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 mb-6 shadow-lg shadow-indigo-500/10">
+                        <Search size={40} className="text-indigo-500" />
                     </div>
-                    <h3 className="text-lg font-bold">No palettes found</h3>
-                    <p>Try adjusting your search or filters</p>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">未找到调色板</h3>
+                    <p className="text-gray-500 dark:text-gray-400 mb-4">请调整您的搜索或筛选条件</p>
                     <button 
-                        onClick={() => {setSearchQuery(''); setActiveFilter('All');}}
-                        className="mt-4 text-indigo-500 hover:text-indigo-600 font-medium"
+                        onClick={() => {setSearchQuery('');}}
+                        className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-105 active:scale-95 transition-all duration-300"
                     >
-                        Clear filters
+                        清除搜索
                     </button>
                 </div>
             )}
@@ -1004,25 +1160,28 @@ export default function App() {
             {/* "Add New" Card */}
             <button 
                 onClick={() => setIsCreating(true)}
-                className="group relative h-full min-h-[320px] border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl flex flex-col items-center justify-center text-gray-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10 transition-all active:scale-95 animate-slide-up-fade"
+                className="group relative h-full min-h-[320px] border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center text-gray-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-gradient-to-br hover:from-indigo-50/50 hover:to-purple-50/50 dark:hover:from-indigo-900/20 dark:hover:to-purple-900/20 transition-all duration-300 active:scale-95 animate-slide-up-fade shadow-sm hover:shadow-xl"
                 style={{ animationDelay: `${filteredPalettes.length * 50}ms` }}
             >
-                <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-inner group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900">
-                    <Plus size={32} className="group-hover:rotate-90 transition-transform duration-300" />
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/50 dark:to-purple-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-indigo-500/20 group-hover:shadow-xl group-hover:shadow-indigo-500/30">
+                    <Plus size={32} className="text-indigo-600 dark:text-indigo-400 group-hover:rotate-90 transition-transform duration-300" />
                 </div>
-                <span className="font-bold text-lg">Create Custom</span>
-                <span className="text-xs mt-2 opacity-60">Define your own 4 colors</span>
+                <span className="font-bold text-lg text-gray-700 dark:text-gray-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">创建自定义调色板</span>
+                <span className="text-sm mt-2 text-gray-500 dark:text-gray-400">定义您专属的 4 种颜色组合</span>
             </button>
          </div>
 
          {/* Footer */}
          <footer className="mt-16 mb-8 text-center">
-            <p className="text-2xl md:text-4xl font-bold text-gray-300 dark:text-gray-700 transition-colors duration-300 hover:text-gray-400 dark:hover:text-gray-600">
-                Made with <span 
-                    className="text-red-500 transition-colors duration-300 cursor-pointer inline-block hover:scale-125 transform active:scale-95"
-                    onMouseEnter={(e) => e.target.style.color = getRandomColor()}
-                >❤️</span> by Undrstanding
-            </p>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-gray-200/50 dark:border-gray-800/50">
+               <p className="text-lg md:text-2xl font-bold text-gray-400 dark:text-gray-600 transition-colors duration-300">
+                  由 <span 
+                     className="text-red-500 transition-colors duration-300 cursor-pointer inline-block hover:scale-125 transform active:scale-95"
+                     onMouseEnter={(e) => (e.currentTarget as HTMLElement).style.color = getRandomColor()}
+                  >❤️</span> 制作
+               </p>
+               <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">发现无限配色灵感</p>
+            </div>
          </footer>
       </div>
 
@@ -1031,7 +1190,7 @@ export default function App() {
         <ContextVisualizer 
             palette={viewingPalette} 
             onClose={() => setViewingPalette(null)} 
-            onExport={() => setToastMsg("CSS copied to clipboard!")}
+            onExport={() => setToastMsg("CSS 已复制到剪贴板！")}
         />
       )}
 
@@ -1048,7 +1207,8 @@ export default function App() {
       )}
 
       {/* Animations CSS */}
-      <style jsx global>{`
+      <style dangerouslySetInnerHTML={{
+        __html: `
         /* Confetti Button Styles */
         .confetti-btn {
             position: relative;
@@ -1249,7 +1409,7 @@ export default function App() {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-      `}</style>
+      `}}></style>
     </div>
   );
 }
