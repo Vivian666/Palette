@@ -1,0 +1,43 @@
+.palette-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.palette-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.palette-card:hover .palette-colors {
+  transform: scale(1.05);
+}
+
+.palette-colors {
+  transition: transform 0.3s ease;
+}
+
+.color-swatch {
+  transition: all 0.2s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.color-swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.color-swatch:hover::after {
+  opacity: 1;
+}
+
+.color-swatch:hover {
+  transform: scale(1.1);
+  z-index: 10;
+}

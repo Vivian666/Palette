@@ -1,7 +1,6 @@
-import File1 from './components/App';
-import './App.css';
+import PaletteApp from './PaletteApp';
+import './index.css';
+
 export default function App() {
-  return (
-    <File1 />
-  );
+  return <PaletteApp />;
 }
