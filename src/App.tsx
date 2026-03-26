@@ -1,7 +1,7 @@
-import File1 from './components/App';
+import PaletteFusion from './components/PaletteFusion';
 import './App.css';
 export default function App() {
   return (
-    <File1 />
+    <PaletteFusion />
   );
 }
